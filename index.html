@@ -291,7 +291,8 @@ $("#qzImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const 
   if(!q||!Array.isArray(q.questions))throw new Error("קובץ לא מתאים");q.id=uid();
   q.questions.forEach(x=>{x.id=uid();x.options=(x.options||[]).slice(0,6).map(String);if(x.options.length<2)x.options=["",""];x.kind=x.kind==="poll"?"poll":"quiz";
     if(x.kind==="poll")x.correct=null;else if(!(x.correct>=0&&x.correct<x.options.length))x.correct=0;});
-  quizzes.push(q);cur=q;await saveCur();renderSel();renderEditor();}catch(err){alert("הייבוא נכשל: "+err.message);}e.target.value="";};
+  if(typeof j.names==="string"){$("#names").value=j.names;if(DB.db)await DB.setMeta("names",j.names);delete q.names;}
+  quizzes.push(q);cur=q;if(DB.db)await saveCur();renderSel();renderEditor();}catch(err){alert("הייבוא נכשל: "+err.message);}e.target.value="";};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 
 /* ===== קליטת תשובות (משותף לכל המקורות) ===== */
