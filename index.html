@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>כיתה בקליק - גרסת חירום בדפדפן</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#5b667a;--pri:#1f5fbf;--ok:#1b8a4b;--bad:#c0392b;--warn:#b9770e;--line:#d6dce8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;background:var(--bg);color:var(--ink);font-size:17px}
+header{background:var(--pri);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:#ffffff26;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-size:16px;cursor:pointer}
+nav button.on{background:#fff;color:var(--pri);font-weight:bold}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:20px}
+button,.btn{font:inherit;cursor:pointer}
+.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px}
+.b.g{background:#e8ecf4;color:var(--ink)}
+.b.r{background:var(--bad)}
+.b.k{background:var(--ok)}
+.b:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;width:100%}
+textarea{min-height:70px}
+label{display:block;margin:6px 0 3px;color:var(--mut);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfcfe}
+.opt{display:flex;gap:8px;align-items:center;margin:4px 0}
+.opt span.l{width:28px;font-weight:bold;color:var(--pri)}
+.note{background:#fff7e0;border:1px solid #ecd48a;border-radius:10px;padding:10px;font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.mono{font-family:Consolas,monospace;direction:ltr;text-align:left;unicode-bidi:plaintext}
+#log{height:260px;overflow:auto;background:#10151f;color:#cfe3ff;border-radius:10px;padding:8px;font-size:13px;white-space:pre;direction:ltr;text-align:left}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+.hid{display:none!important}
+/* present */
+#present{position:fixed;inset:0;background:#0f1b33;color:#fff;z-index:50;display:flex;flex-direction:column;padding:2vh 3vw}
+#present .top{display:flex;justify-content:space-between;align-items:center;font-size:2.2vh;opacity:.85}
+#present .qt{font-size:6vh;font-weight:bold;text-align:center;margin:2vh 0}
+#present .body{flex:1;display:flex;gap:3vw;min-height:0}
+#present .img{flex:0 0 35%;display:flex;align-items:center;justify-content:center}
+#present .img img{max-width:100%;max-height:60vh;border-radius:12px}
+#present .opts{flex:1;display:flex;flex-direction:column;gap:1.5vh;justify-content:center}
+.po{position:relative;background:#1d3260;border-radius:14px;padding:1.6vh 2vw;font-size:4.2vh;display:flex;align-items:center;gap:1.5vw;overflow:hidden;min-height:8vh}
+.po .bar{position:absolute;inset:0 0 0 auto;background:#3b78e7;opacity:.55;width:0;transition:width .5s}
+.po>*{position:relative}
+.po .L{background:#fff;color:#0f1b33;border-radius:50%;width:6vh;height:6vh;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.po .n{margin-right:auto;font-weight:bold}
+.po.right{outline:.6vh solid #38d27a;background:#1d6a3f}
+.po.wrong{opacity:.45}
+#present .foot{display:flex;justify-content:space-between;align-items:center;gap:2vw;font-size:2.6vh}
+#present .cnt{font-size:5vh;font-weight:bold}
+#present .bt{background:#ffffff22;color:#fff;border:0;border-radius:10px;padding:1vh 1.6vw;font-size:2.4vh}
+#vp{position:fixed;left:8px;top:7vh;max-width:46vw;max-height:36vh;overflow:auto;background:#fff;color:#000;border-radius:10px;padding:8px;z-index:60;font-size:14px;box-shadow:0 0 12px #0008}
+#vp .pad{display:inline-flex;gap:2px;align-items:center;margin:2px;border:1px solid #ccd;border-radius:6px;padding:2px 4px}
+#vp .pad button{padding:1px 6px}
+.fin table{font-size:3vh;color:#fff}
+.fin th,.fin td{border-color:#ffffff33}
+</style>
+</head>
+<body>
+<header>
+  <h1>כיתה בקליק: גרסת חירום בדפדפן</h1>
+  <nav id="nav">
+    <button data-t="edit" class="on">עורך חידון</button>
+    <button data-t="run">הקרנה</button>
+    <button data-t="rx">חבר מקלט</button>
+    <button data-t="diag">אבחון מקלט</button>
+    <button data-t="help">מה נבדק</button>
+  </nav>
+</header>
+<main>
+
+<!-- עורך -->
+<section id="t-edit">
+  <div class="card">
+    <h2>החידונים שלי</h2>
+    <div class="row">
+      <select id="qzSel" style="width:260px"></select>
+      <button class="b g" id="qzNew">חידון חדש</button>
+      <button class="b g" id="qzDel">מחק חידון</button>
+      <button class="b g" id="qzExp">ייצוא לקובץ</button>
+      <label class="b g" style="margin:0;color:var(--ink)">ייבוא מקובץ<input type="file" id="qzImp" accept=".json,application/json" hidden></label>
+      <button class="b g" id="qzSample">טען חידון לדוגמה</button>
+    </div>
+    <p class="note">החידונים נשמרים רק בדפדפן הזה, במחשב הזה (IndexedDB). כדי לעבור למחשב אחר או לגבות, יש לייצא לקובץ ולייבא שם.</p>
+  </div>
+  <div class="card" id="qzCard">
+    <h2>עריכת חידון</h2>
+    <label>שם החידון</label><input type="text" id="qzTitle">
+    <div id="qList" style="margin-top:12px"></div>
+    <div class="row"><button class="b" id="qAdd">הוספת שאלה</button><button class="b g" id="qAddPoll">הוספת סקר (בלי תשובה נכונה)</button><button class="b k" id="goRun">להקרנה</button></div>
+  </div>
+</section>
+
+<!-- הקרנה -->
+<section id="t-run" class="hid">
+  <div class="card">
+    <h2>הקרנה</h2>
+    <p>בחר חידון בלשונית העורך, ואז לחץ על "התחל הקרנה". במסך ההקרנה:</p>
+    <ul>
+      <li>רווח או Enter: פתיחת שאלה לתשובות, ושוב: סגירה והצגת תוצאות.</li>
+      <li>חץ שמאלה: השאלה הבאה. חץ ימינה: השאלה הקודמת. (מימין לשמאל כמו בקריאה.)</li>
+      <li>F: מסך מלא. D: חלון שלטים וירטואליים. Esc: יציאה מההקרנה.</li>
+      <li>במצב גיבוי: מקשי 1 עד 6 (או A עד F) נותנים תשובה בשם המספר שבשדה "שלט ידני". הקלקה על תשובה במסך נותנת קול של שלט חדש.</li>
+    </ul>
+    <div class="row">
+      <button class="b k" id="runGo">התחל הקרנה</button>
+      <button class="b g" id="runDemo">הרצת הדגמה אוטומטית מקצה לקצה</button>
+      <button class="b r" id="runReset">אפס תוצאות</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label style="margin:0">שלט ידני (מספר):</label><input type="number" id="manPad" value="1" min="1" max="400" style="width:90px">
+      <label style="margin:0"><input type="checkbox" id="lastWins" checked> תשובה אחרונה של שלט קובעת</label>
+      <label style="margin:0">שלטים וירטואליים: <input type="number" id="vpN" value="12" min="1" max="60" style="width:70px"></label>
+    </div>
+    <p id="srcState" class="note"></p>
+  </div>
+  <div class="card" id="resCard">
+    <h2>תוצאות כלליות</h2>
+    <div id="resBox">עדיין אין תוצאות.</div>
+    <div class="row" style="margin-top:8px"><button class="b g" id="resCsv">ייצוא תוצאות לקובץ CSV</button><button class="b g" id="resJson">ייצוא תוצאות גולמי (JSON)</button></div>
+    <label>שמות שלטים (אופציונלי, שורה לכל שלט, בצורה: 12=שם). נשמר בדפדפן הזה בלבד.</label>
+    <textarea id="names" placeholder="12=דוגמה"></textarea>
+  </div>
+</section>
+
+<!-- מקלט -->
+<section id="t-rx" class="hid">
+  <div class="card">
+    <h2>חיבור מקלט (WebHID)</h2>
+    <p id="hidSupport"></p>
+    <ol>
+      <li>לסגור תוכנות אחרות שקוראות מהמקלט (כיתה בקליק הרגילה, EzClick, מצגת פתוחה בהקרנה).</li>
+      <li>לחבר את המקלט ל-USB.</li>
+      <li>ללחוץ "חבר מקלט" ולבחור בחלון של הדפדפן את ההתקן.</li>
+    </ol>
+    <div class="row">
+      <button class="b k" id="hidConnect">חבר מקלט</button>
+      <button class="b g" id="hidAny">חבר כל התקן HID (לבדיקה)</button>
+      <button class="b r" id="hidDisc">נתק</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label style="margin:0"><input type="checkbox" id="optInit" checked> אתחל כמו הספרייה המקורית (הגדרת UART ופתיחה)</label>
+      <label style="margin:0">קצב:
+        <select id="baud" style="width:120px"><option>115200</option><option>19200</option><option>57600</option><option>9600</option></select></label>
+    </div>
+    <p id="hidState" class="note">לא מחובר.</p>
+    <p class="warn"><b>שים לב:</b> לא נבדק מול מקלט אמיתי. אם לחיצות לא מגיעות, עוברים ללשונית "אבחון מקלט", רואים מה נקלט, ושולחים לי את הקובץ שהיא מאפשרת להוריד.</p>
+  </div>
+</section>
+
+<!-- אבחון -->
+<section id="t-diag" class="hid">
+  <div class="card">
+    <h2>אבחון: דוחות גולמיים</h2>
+    <div id="devInfo" class="mono" style="white-space:pre-wrap"></div>
+    <div class="row" style="margin:8px 0">
+      <button class="b g" id="dgClear">נקה יומן</button>
+      <button class="b g" id="dgSave">הורד יומן לקובץ</button>
+      <span id="dgStat"></span>
+    </div>
+    <div id="log" class="mono"></div>
+  </div>
+  <div class="card">
+    <h2>שליחה ידנית למקלט (למתקדמים)</h2>
+    <p class="note">הפקודה שמפעילה שידור שלטים (startQuiz) לא פוענחה עדיין. כאן אפשר לנסות דוחות ידנית. דוח פלט שהמזהה שלו הוא האורך מחזיק עד 63 בתים (כמו שעושה הספרייה המקורית).</p>
+    <div class="row">
+      <select id="snType" style="width:140px"><option value="out">דוח פלט</option><option value="feat">דוח Feature</option></select>
+      <label style="margin:0">מזהה:</label><input type="text" id="snId" value="0" style="width:80px" class="mono">
+      <label style="margin:0">בתים (הקסה):</label><input type="text" id="snData" placeholder="27 a5 ..." style="width:320px" class="mono">
+      <button class="b" id="snGo">שלח</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="b g" id="uartInit">הפעל UART (כמו הספרייה)</button>
+      <button class="b g" id="uartPurge">נקה מאגרים</button>
+      <button class="b g" id="featRead">קרא Feature (מזהה מהשדה)</button>
+    </div>
+  </div>
+</section>
+
+<!-- עזרה -->
+<section id="t-help" class="hid">
+  <div class="card" id="helpBox"></div>
+</section>
+</main>
+
+<div id="present" class="hid"></div>
+<div id="vp" class="hid"></div>
+
+<script>
+"use strict";
+/* ===== עזרים ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LET="ABCDEF".split("");
+const uid=()=>Math.random().toString(36).slice(2,10);
+const hex=(u8)=>Array.from(u8,b=>b.toString(16).padStart(2,"0")).join(" ");
+
+/* ===== אחסון: IndexedDB ===== */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{
+    const r=indexedDB.open("kita-click-web",1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("quizzes",{keyPath:"id"});d.createObjectStore("meta",{keyPath:"k"});};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error);});},
+  tx(st,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(st,mode);const s=t.objectStore(st);const q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);});},
+  all(){return this.tx("quizzes","readonly",s=>s.getAll());},
+  put(q){return this.tx("quizzes","readwrite",s=>s.put(q));},
+  del(id){return this.tx("quizzes","readwrite",s=>s.delete(id));},
+  getMeta(k){return this.tx("meta","readonly",s=>s.get(k)).then(r=>r&&r.v);},
+  setMeta(k,v){return this.tx("meta","readwrite",s=>s.put({k,v}));}
+};
+
+/* ===== מצב ===== */
+let quizzes=[],cur=null;          // החידון הנערך
+const S={ // מצב הקרנה
+  active:false,qi:0,phase:"ready", // ready | open | results | final
+  answers:{},  // qi -> {pad: {o:index, n:seq}}
+  pads:new Set(), seq:0, seen:new Set(), anon:5001
+};
+function newQuiz(title){return {id:uid(),title:title||"חידון חדש",questions:[]};}
+function newQ(poll){return {id:uid(),text:"",kind:poll?"poll":"quiz",options:["",""],correct:poll?null:0,image:null};}
+function sample(){return {id:uid(),title:"חידון לדוגמה",questions:[
+ {id:uid(),text:"כמה ימים יש בשבוע?",kind:"quiz",options:["5","6","7","8"],correct:2,image:null},
+ {id:uid(),text:"איזה צבע מתקבל מערבוב כחול וצהוב?",kind:"quiz",options:["ירוק","סגול","כתום"],correct:0,image:null},
+ {id:uid(),text:"סקר: איזה זמן ביום הכי נוח לכם ללמוד?",kind:"poll",options:["בוקר","צהריים","ערב"],correct:null,image:null}]};}
+
+async function saveCur(){if(cur){await DB.put(cur);}}
+let saveT=null;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveCur,300);}
+
+/* ===== טאבים ===== */
+function tab(t){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hid",s.id!=="t-"+t));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(t==="run")renderRun();}
+$("#nav").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t);};
+
+/* ===== עורך ===== */
+function renderSel(){const s=$("#qzSel");s.innerHTML=quizzes.map(q=>`<option value="${q.id}">${esc(q.title||"(ללא שם)")}</option>`).join("");
+  if(cur)s.value=cur.id;}
+function renderEditor(){
+  $("#qzCard").classList.toggle("hid",!cur);if(!cur)return;
+  $("#qzTitle").value=cur.title;
+  $("#qList").innerHTML=cur.questions.map((q,i)=>`
+  <div class="q" data-i="${i}">
+    <div class="row"><b>שאלה ${i+1}${q.kind==="poll"?" (סקר)":""}</b>
+      <button class="b g" data-a="up">למעלה</button><button class="b g" data-a="dn">למטה</button><button class="b r" data-a="rm">מחק</button></div>
+    <label>הטקסט</label><textarea data-f="text">${esc(q.text)}</textarea>
+    <label>תשובות (2 עד 6)${q.kind==="poll"?"":", סמן את הנכונה"}</label>
+    ${q.options.map((o,j)=>`<div class="opt"><span class="l">${LET[j]}</span>
+      ${q.kind==="poll"?"":`<input type="radio" name="c${i}" data-a="cor" data-j="${j}" ${q.correct===j?"checked":""}>`}
+      <input type="text" data-f="opt" data-j="${j}" value="${esc(o)}">
+      <button class="b g" data-a="orm" data-j="${j}" ${q.options.length<=2?"disabled":""}>הסר</button></div>`).join("")}
+    <div class="row"><button class="b g" data-a="oadd" ${q.options.length>=6?"disabled":""}>הוספת תשובה</button>
+      <label class="b g" style="margin:0;color:var(--ink)">תמונה (אופציונלי)<input type="file" accept="image/*" data-a="img" hidden></label>
+      ${q.image?`<img src="${q.image}" style="height:50px;border-radius:6px"><button class="b g" data-a="imgrm">הסר תמונה</button>`:""}
+    </div>
+  </div>`).join("")||"<p>אין עדיין שאלות.</p>";
+}
+$("#qList").addEventListener("input",e=>{const el=e.target;const qe=el.closest(".q");if(!qe)return;const q=cur.questions[+qe.dataset.i];
+  if(el.dataset.f==="text")q.text=el.value;else if(el.dataset.f==="opt")q.options[+el.dataset.j]=el.value;saveSoon();});
+$("#qList").addEventListener("click",async e=>{const el=e.target.closest("[data-a]");if(!el)return;const qe=el.closest(".q");const i=+qe.dataset.i;const q=cur.questions[i];const a=el.dataset.a;
+  if(a==="up"&&i>0){[cur.questions[i-1],cur.questions[i]]=[cur.questions[i],cur.questions[i-1]];}
+  else if(a==="dn"&&i<cur.questions.length-1){[cur.questions[i+1],cur.questions[i]]=[cur.questions[i],cur.questions[i+1]];}
+  else if(a==="rm"){cur.questions.splice(i,1);}
+  else if(a==="cor"){q.correct=+el.dataset.j;saveSoon();return;}
+  else if(a==="orm"){const j=+el.dataset.j;q.options.splice(j,1);if(q.correct!=null){if(q.correct===j)q.correct=0;else if(q.correct>j)q.correct--;}}
+  else if(a==="oadd"){if(q.options.length<6)q.options.push("");}
+  else if(a==="imgrm"){q.image=null;}
+  else return;
+  await saveCur();renderEditor();});
+$("#qList").addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="img"||!el.files[0])return;const q=cur.questions[+el.closest(".q").dataset.i];
+  q.image=await shrink(el.files[0]);await saveCur();renderEditor();});
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.8));};im.onerror=()=>rej(new Error("תמונה לא נקראה"));im.src=u;});}
+$("#qzTitle").oninput=e=>{cur.title=e.target.value;saveSoon();};
+$("#qAdd").onclick=async()=>{cur.questions.push(newQ(false));await saveCur();renderEditor();};
+$("#qAddPoll").onclick=async()=>{cur.questions.push(newQ(true));await saveCur();renderEditor();};
+$("#qzNew").onclick=async()=>{cur=newQuiz();quizzes.push(cur);await saveCur();renderSel();renderEditor();};
+$("#qzSample").onclick=async()=>{cur=sample();quizzes.push(cur);await saveCur();renderSel();renderEditor();};
+$("#qzDel").onclick=async()=>{if(!cur||!confirm("למחוק את החידון הזה?"))return;await DB.del(cur.id);quizzes=quizzes.filter(q=>q.id!==cur.id);cur=quizzes[0]||null;renderSel();renderEditor();};
+$("#qzSel").onchange=e=>{cur=quizzes.find(q=>q.id===e.target.value);renderEditor();};
+$("#qzExp").onclick=()=>{if(!cur)return;download((cur.title||"quiz")+".kita.json",JSON.stringify({kita:1,quiz:cur},null,1),"application/json");};
+$("#qzImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const q=j.quiz||j;
+  if(!q||!Array.isArray(q.questions))throw new Error("קובץ לא מתאים");q.id=uid();
+  q.questions.forEach(x=>{x.id=uid();x.options=(x.options||[]).slice(0,6).map(String);if(x.options.length<2)x.options=["",""];x.kind=x.kind==="poll"?"poll":"quiz";
+    if(x.kind==="poll")x.correct=null;else if(!(x.correct>=0&&x.correct<x.options.length))x.correct=0;});
+  quizzes.push(q);cur=q;await saveCur();renderSel();renderEditor();}catch(err){alert("הייבוא נכשל: "+err.message);}e.target.value="";};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+
+/* ===== קליטת תשובות (משותף לכל המקורות) ===== */
+function submit(pad,opt,src){
+  S.pads.add(pad);
+  if(!S.active||S.phase!=="open")return false;
+  const q=cur.questions[S.qi];if(!q||opt<0||opt>=q.options.length)return false;
+  const a=S.answers[S.qi]||(S.answers[S.qi]={});
+  if(a[pad]&&!$("#lastWins").checked)return false;
+  a[pad]={o:opt,n:++S.seq,src:src||"?"};
+  paintPresent();persistSession();return true;
+}
+let sesT=null;function persistSession(){clearTimeout(sesT);sesT=setTimeout(()=>DB.setMeta("session",{quiz:cur&&cur.id,answers:S.answers}).catch(()=>{}),500);}
+function counts(qi){const q=cur.questions[qi];const c=q.options.map(()=>0);const a=S.answers[qi]||{};Object.values(a).forEach(v=>{if(c[v.o]!=null)c[v.o]++;});return c;}
+function scores(){const m={};const quizQs=cur.questions.map((q,i)=>[q,i]).filter(([q])=>q.kind==="quiz");
+  Object.keys(S.answers).forEach(qi=>Object.keys(S.answers[qi]).forEach(p=>{m[p]=m[p]||{pad:+p,right:0,ans:0};}));
+  quizQs.forEach(([q,i])=>{const a=S.answers[i]||{};Object.keys(a).forEach(p=>{m[p].ans++;if(a[p].o===q.correct)m[p].right++;});});
+  return Object.values(m).sort((x,y)=>y.right-x.right||x.pad-y.pad);}
+function padLabel(p){return p>=5000?"הקלקה "+(p-5000):p>=1000?"ידני "+(p-1000):p;}
+function padName(p){const t=$("#names").value.split("\n");for(const l of t){const k=l.split("=");if(k.length>=2&&+k[0]===+p)return k.slice(1).join("=").trim();}return "";}
+$("#names").onchange=()=>DB.setMeta("names",$("#names").value);
+
+/* ===== הקרנה ===== */
+function renderRun(){
+  const hid=window.__src;$("#srcState").innerHTML="מקורות קלט פעילים: <b>מקלט אמיתי:</b> "+(HID.dev?'<span class="ok">מחובר</span>':'<span class="warn">לא מחובר</span>')+" | <b>מקלדת/הקלקה ידנית:</b> פעיל תמיד | <b>שלטים וירטואליים:</b> במקש D.";
+  const sc=cur?scores():[];const qz=cur?cur.questions.filter(q=>q.kind==="quiz").length:0;
+  $("#resBox").innerHTML=sc.length?`<p>שאלות עם תשובה נכונה: ${qz}</p><table><tr><th>מקום</th><th>שלט</th><th>שם</th><th>נכון</th><th>ענה</th></tr>${sc.map((r,i)=>`<tr><td>${i+1}</td><td>${padLabel(r.pad)}</td><td>${esc(padName(r.pad))}</td><td>${r.right}</td><td>${r.ans}</td></tr>`).join("")}</table>`:"עדיין אין תוצאות.";}
+$("#runGo").onclick=()=>startPresent();
+$("#runReset").onclick=()=>{if(confirm("לאפס את כל התשובות?")){S.answers={};S.pads=new Set();S.seq=0;DB.setMeta("session",null);renderRun();}};
+function startPresent(){if(!cur||!cur.questions.length){alert("אין שאלות בחידון.");return;}
+  S.active=true;S.qi=0;S.phase="ready";$("#present").classList.remove("hid");paintPresent();}
+function stopPresent(){S.active=false;$("#present").classList.add("hid");$("#vp").classList.add("hid");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});tab("run");}
+function paintPresent(){
+  if(!S.active)return;const P=$("#present");
+  if(S.phase==="final"){const sc=scores();
+    P.innerHTML=`<div class="top"><span>${esc(cur.title)}</span><button class="bt" data-p="exit">יציאה</button></div><div class="qt">תוצאות סיום</div>
+    <div class="fin" style="overflow:auto;flex:1"><table><tr><th>מקום</th><th>שלט</th><th>שם</th><th>נכון</th></tr>${sc.slice(0,15).map((r,i)=>`<tr><td>${i+1}</td><td>${padLabel(r.pad)}</td><td>${esc(padName(r.pad))}</td><td>${r.right}</td></tr>`).join("")||"<tr><td colspan=4>אין תשובות</td></tr>"}</table></div>
+    <div class="foot"><button class="bt" data-p="prev">חזרה</button><span></span></div>`;return;}
+  const q=cur.questions[S.qi],c=counts(S.qi),tot=c.reduce((a,b)=>a+b,0),mx=Math.max(1,...c);
+  const showRes=S.phase==="results",ans=Object.keys(S.answers[S.qi]||{}).length;
+  P.innerHTML=`<div class="top"><span>${esc(cur.title)}: שאלה ${S.qi+1} מתוך ${cur.questions.length}${q.kind==="poll"?" (סקר)":""}</span>
+   <span>${S.phase==="open"?"פתוח לתשובות":S.phase==="results"?"התשובות נסגרו":"מוכן"}</span></div>
+   <div class="qt">${esc(q.text)}</div>
+   <div class="body">${q.image?`<div class="img"><img src="${q.image}" alt=""></div>`:""}
+   <div class="opts">${q.options.map((o,j)=>{const cls=showRes&&q.kind==="quiz"?(j===q.correct?"right":"wrong"):"";
+     return `<div class="po ${cls}" data-o="${j}"><div class="bar" style="width:${showRes?Math.round(c[j]/mx*100):0}%"></div><span class="L">${LET[j]}</span><span>${esc(o)}</span><span class="n">${showRes?c[j]:""}</span></div>`;}).join("")}</div></div>
+   <div class="foot"><div><button class="bt" data-p="prev">הקודמת</button> <button class="bt" data-p="step">${S.phase==="ready"?"פתח לתשובות":S.phase==="open"?"סגור והצג תוצאות":"הבאה"}</button> <button class="bt" data-p="next">דלג לבאה</button></div>
+   <div class="cnt">${S.phase==="open"?"נענו: "+ans+" מתוך "+Math.max(S.pads.size,ans):showRes?"נענו: "+ans+" (סה״כ "+tot+")":""}</div>
+   <div><button class="bt" data-p="vp">שלטים וירטואליים (D)</button> <button class="bt" data-p="fs">מסך מלא (F)</button> <button class="bt" data-p="exit">יציאה (Esc)</button></div></div>`;
+  if(!$("#vp").classList.contains("hid"))paintVP();
+}
+function goQ(d){const n=S.qi+d;if(n<0)return;if(n>=cur.questions.length){S.phase="final";paintPresent();return;}
+  S.qi=n;S.phase=(S.answers[n]&&Object.keys(S.answers[n]).length)?"results":"ready";paintPresent();}
+function step(){if(S.phase==="final"){return;}
+  if(S.phase==="ready")S.phase="open";else if(S.phase==="open")S.phase="results";else{goQ(1);return;}paintPresent();}
+$("#present").addEventListener("click",e=>{const b=e.target.closest("[data-p]");
+  if(b){const p=b.dataset.p;if(p==="exit")stopPresent();else if(p==="step")step();else if(p==="next")goQ(1);else if(p==="prev"){if(S.phase==="final"){S.phase="results";S.qi=cur.questions.length-1;paintPresent();}else goQ(-1);}
+    else if(p==="vp")toggleVP();else if(p==="fs")fs();return;}
+  const o=e.target.closest("[data-o]");if(o&&S.phase==="open"){submit(S.anon++,+o.dataset.o,"click");}});
+function fs(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}
+function toggleVP(){const v=$("#vp");v.classList.toggle("hid");if(!v.classList.contains("hid"))paintVP();}
+function paintVP(){const n=Math.max(1,Math.min(60,+$("#vpN").value||12));const q=cur.questions[S.qi];const k=q?q.options.length:4;
+  $("#vp").innerHTML="<b>שלטים וירטואליים</b> <button class=\"b g\" data-all=\"1\">כולם עונים אקראית</button><br>"+Array.from({length:n},(_,i)=>`<span class="pad">${i+1} ${Array.from({length:k},(_,j)=>`<button data-pad="${i+1}" data-o="${j}">${LET[j]}</button>`).join("")}</span>`).join("");}
+$("#vp").addEventListener("click",e=>{const t=e.target;
+  if(t.dataset.pad){submit(+t.dataset.pad,+t.dataset.o,"virtual");}
+  else if(t.dataset.all){randomAll();}});
+function randomAll(){const n=Math.max(1,Math.min(60,+$("#vpN").value||12));const q=cur.questions[S.qi];
+  for(let p=1;p<=n;p++)submit(p,Math.floor(Math.random()*q.options.length),"virtual");}
+document.addEventListener("keydown",e=>{
+  if(!S.active)return;const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
+  const k=e.key;
+  if(k===" "||k==="Enter"){e.preventDefault();step();}
+  else if(k==="ArrowLeft"){e.preventDefault();goQ(1);}
+  else if(k==="ArrowRight"){e.preventDefault();goQ(-1);}
+  else if(k==="Escape"){stopPresent();}
+  else if(k==="f"||k==="F"||k==="כ"){fs();}
+  else if(k==="d"||k==="D"||k==="ג"){toggleVP();}
+  else if(/^[1-6]$/.test(k)){submit(1000+(+$("#manPad").value||1),+k-1,"kbd");}
+  else if(/^[a-fA-F]$/.test(k)){submit(1000+(+$("#manPad").value||1),k.toUpperCase().charCodeAt(0)-65,"kbd");}
+});
+$("#runDemo").onclick=async()=>{ // הדגמה אוטומטית מקצה לקצה
+  if(!cur||!cur.questions.length){cur=sample();quizzes.push(cur);await saveCur();renderSel();renderEditor();}
+  S.answers={};S.pads=new Set();S.seq=0;startPresent();
+  for(let i=0;i<cur.questions.length;i++){
+    await sleep(250);step();               // פתיחה
+    $("#vp").classList.remove("hid");paintVP();
+    for(let p=1;p<=8;p++){const q=cur.questions[S.qi];const o=q.kind==="quiz"&&p<=5?q.correct:(p%q.options.length);submit(p,o,"virtual");await sleep(40);}
+    await sleep(200);step();               // סגירה
+    await sleep(300);
+    if(i<cur.questions.length-1)goQ(1);
+  }
+  goQ(1);window.__demoDone=true;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$("#resCsv").onclick=()=>{if(!cur)return;const sc=scores();const rows=[["מקום","שלט","שם","נכון","ענה"],...sc.map((r,i)=>[i+1,padLabel(r.pad),padName(r.pad),r.right,r.ans])];
+  download("results.csv","﻿"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\r\n"),"text/csv");};
+$("#resJson").onclick=()=>{download("results.json",JSON.stringify({quiz:cur&&cur.title,answers:S.answers},null,1),"application/json");};
+
+/* ===== מקלט: WebHID ===== */
+const HID={dev:null,buf:[],reports:0,frames:0,bad:0,logLines:[],lastCounter:{},
+  async connect(any){
+    if(!navigator.hid){alert("הדפדפן לא תומך ב-WebHID. יש להשתמש ב-Chrome או Edge במחשב.");return;}
+    const filters=any?[]:[{vendorId:0x10C4,productId:0x1819}];
+    let devs;try{devs=await navigator.hid.requestDevice({filters});}catch(e){this.state("שגיאה: "+e.message,"bad");return;}
+    if(!devs.length){this.state("לא נבחר התקן. אם לא מופיע שום התקן: המקלט לא מחובר, או שתוכנה אחרת מחזיקה אותו, או שהדפדפן חוסם.","warn");return;}
+    await this.open(devs[0]);},
+  async open(d){
+    try{if(!d.opened)await d.open();}catch(e){this.state("הפתיחה נכשלה: "+e.message+" (בדוק שאין תוכנה אחרת שמחזיקה את המקלט)","bad");return;}
+    this.dev=d;this.buf=[];this.reports=0;this.frames=0;this.bad=0;
+    d.oninputreport=ev=>this.onReport(ev);
+    this.info(d);
+    if($("#optInit").checked){await this.uartInit();}
+    this.state("מחובר: "+(d.productName||"התקן")+" (VID "+d.vendorId.toString(16)+" PID "+d.productId.toString(16)+"). מחכה ללחיצות...","ok");
+    this.log("== נפתח "+d.productName);},
+  info(d){let t=`${d.productName||"?"}  VID=0x${d.vendorId.toString(16)} PID=0x${d.productId.toString(16)}\n`;
+    (d.collections||[]).forEach((c,i)=>{t+=`אוסף ${i}: usagePage=0x${c.usagePage.toString(16)} usage=0x${c.usage.toString(16)}\n`;
+      const rep=(n,arr)=>{(arr||[]).forEach(r=>{const bits=(r.items||[]).reduce((s,x)=>s+(x.reportSize||0)*(x.reportCount||0),0);t+=`  ${n} reportId=${r.reportId} גודל≈${bits/8} בתים\n`;});};
+      rep("קלט",c.inputReports);rep("פלט",c.outputReports);rep("Feature",c.featureReports);});
+    $("#devInfo").textContent=t;this.log(t);},
+  onReport(ev){this.reports++;const id=ev.reportId,u8=new Uint8Array(ev.data.buffer,ev.data.byteOffset,ev.data.byteLength);
+    this.log("IN id="+id+" ["+u8.length+"] "+hex(u8));
+    // דפוס גשר UART: מזהה הדוח הוא מספר בתים תקפים
+    const n=(id>=1&&id<=63&&u8.length>=id)?id:u8.length;
+    for(let i=0;i<n;i++)this.buf.push(u8[i]);
+    this.parse();$("#dgStat").textContent="דוחות: "+this.reports+" | הודעות שפוענחו: "+this.frames+" | שגויות: "+this.bad;},
+  parse(){const b=this.buf;
+    for(;;){
+      while(b.length>=2&&!(b[0]===0x27&&b[1]===0xa5)){b.shift();}
+      if(b.length<4)return;
+      const len=b[2],tot=len+4;if(b.length<tot)return;
+      const f=b.splice(0,tot);this.frame(Uint8Array.from(f));}},
+  frame(f){const type=f[3];this.log("MSG "+hex(f));let x=0;f.forEach(v=>x^=v);
+    if(type===0x32&&f.length===10){const pad=f[4]+8*f[5],btn=f[6],ctr=f[7];
+      if(x!==0x84)this.log("אזהרה: בית ביקורת לא כצפוי ("+x.toString(16)+")");
+      if(this.lastCounter[pad]===ctr+"/"+btn){this.log("כפילות, מדלג");return;}this.lastCounter[pad]=ctr+"/"+btn;
+      this.frames++;S.pads.add(pad);const ok=submit(pad,btn-1,"hid");this.log(`  שלט ${pad} כפתור ${btn} ${ok?"נקלט":"(לא נקלט: אין שאלה פתוחה או כפתור מחוץ לטווח)"}`);}
+    else if(type===0x34){this.frames++;this.log("  שלט מורה: קוד כפתור 0x"+f[4].toString(16));}
+    else{this.bad++;this.log("  סוג הודעה לא מוכר 0x"+type.toString(16));}},
+  async uartInit(){if(!this.dev)return;const baud=+$("#baud").value;
+    const b=new Uint8Array([baud>>>24&255,baud>>>16&255,baud>>>8&255,baud&255,0,0,3,0]);
+    try{await this.dev.sendFeatureReport(0x50,b);this.log("OUT feature 0x50 (הגדרת UART "+baud+" 8N1)");}catch(e){this.log("שגיאה 0x50: "+e.message);}
+    try{await this.dev.sendFeatureReport(0x43,new Uint8Array([3]));this.log("OUT feature 0x43 03 (ניקוי מאגרים)");}catch(e){this.log("שגיאה 0x43: "+e.message);}
+    try{await this.dev.sendFeatureReport(0x41,new Uint8Array([1]));this.log("OUT feature 0x41 01 (הפעלת UART)");}catch(e){this.log("שגיאה 0x41: "+e.message);}},
+  async send(kind,id,bytes){if(!this.dev){this.log("אין התקן מחובר");return;}
+    try{if(kind==="feat")await this.dev.sendFeatureReport(id,bytes);else await this.dev.sendReport(id,bytes);this.log("OUT "+kind+" id="+id+" "+hex(bytes));}
+    catch(e){this.log("שגיאת שליחה: "+e.message);}},
+  async disc(){if(this.dev){try{await this.dev.close();}catch(e){}this.dev=null;this.state("נותק.","");}},
+  state(t,c){const e=$("#hidState");e.textContent=t;e.className="note "+(c||"");},
+  log(t){const el=$("#log");this.logLines.push(new Date().toISOString().slice(11,23)+" "+t);if(this.logLines.length>3000)this.logLines.shift();
+    el.textContent+=new Date().toISOString().slice(11,23)+" "+t+"\n";if(el.textContent.length>200000)el.textContent=el.textContent.slice(-100000);el.scrollTop=el.scrollHeight;}
+};
+$("#hidConnect").onclick=()=>HID.connect(false);
+$("#hidAny").onclick=()=>HID.connect(true);
+$("#hidDisc").onclick=()=>HID.disc();
+$("#dgClear").onclick=()=>{$("#log").textContent="";HID.logLines=[];};
+$("#dgSave").onclick=()=>download("kita-hid-log.txt",HID.logLines.join("\n"));
+$("#uartInit").onclick=()=>HID.uartInit();
+$("#uartPurge").onclick=()=>HID.send("feat",0x43,new Uint8Array([3]));
+$("#snGo").onclick=()=>{const id=parseInt($("#snId").value,16)||0;const raw=$("#snData").value.trim().split(/[\s,]+/).filter(Boolean).map(x=>parseInt(x,16));
+  if(raw.some(isNaN)){alert("בתים לא תקינים");return;}HID.send($("#snType").value,id,Uint8Array.from(raw));};
+$("#featRead").onclick=async()=>{if(!HID.dev){HID.log("אין התקן");return;}const id=parseInt($("#snId").value,16)||0;
+  try{const dv=await HID.dev.receiveFeatureReport(id);HID.log("FEAT id="+id+" "+hex(new Uint8Array(dv.buffer)));}catch(e){HID.log("שגיאת קריאה: "+e.message);}};
+if(navigator.hid){navigator.hid.addEventListener("disconnect",e=>{if(HID.dev===e.device){HID.dev=null;HID.state("המקלט נותק.","bad");}});
+  $("#hidSupport").innerHTML='<span class="ok">הדפדפן תומך ב-WebHID.</span>';}
+else $("#hidSupport").innerHTML='<span class="bad">הדפדפן הזה לא תומך ב-WebHID (נדרש Chrome או Edge במחשב). עדיין אפשר להשתמש במצב ההדגמה ובמצב המקלדת.</span>';
+
+/* ===== עזרה ===== */
+$("#helpBox").innerHTML=`
+<h2>מה נבדק ומה לא</h2>
+<p><b>נבדק (בדפדפן אוטומטי, בלי חומרה):</b> יצירת חידון ושמירה, ייצוא וייבוא, מסך הקרנה, ניווט בחיצים, ספירת תשובות, תוצאות, מצב הדגמה, מצב מקלדת, ופענוח הודעות לדוגמה שנלקחו מהקלטות אמיתיות של המקלט.</p>
+<p><b>לא נבדק:</b> חיבור למקלט אמיתי דרך הדפדפן. המקלט לא היה מחובר בזמן הבנייה. לכן אין עדיין הוכחה שהדפדפן רואה את ההתקן, ושלחיצות מגיעות.</p>
+<p><b>מה ידוע מקריאת הספרייה המקורית (קריאה בלבד):</b> המקלט מזוהה כהתקן HID של יצרן (usage page 0xFF00), כלומר לא מקלדת ולא עכבר, ולכן הדפדפן אמור לאפשר חיבור אליו. הספרייה מדברת איתו כגשר UART: דוחות עם מזהה שהוא אורך המידע (עד 63 בתים), והגדרות בדוחות Feature (0x50 קצב, 0x43 ניקוי, 0x41 הפעלה). ההודעות מתחילות ב-27 A5.</p>
+<p><b>מה לא ידוע:</b> (1) האם המקלט משדר לחיצות גם בלי פקודת התחלה. הספרייה שולחת פקודה (startQuiz) ופורמט הפקודה לא פוענח. (2) הקצב המדויק. בדף ברירת המחדל 115200, ויש אפשרויות אחרות. (3) מזהי הדוחות המדויקים: הדף מציג אותם לאחר החיבור בלשונית האבחון.</p>
+<p><b>כדי לסגור את השאלה:</b> לחבר מקלט, בדפדפן Chrome לפתוח את הדף, "חבר מקלט", ללחוץ על שלט, ולהסתכל בלשונית "אבחון מקלט". אם מופיעות שורות MSG, זה עובד. אם לא, ללחוץ "הורד יומן לקובץ" ולשלוח.</p>
+<p>חשוב: רק תוכנה אחת מחזיקה את המקלט בכל רגע. צריך לסגור את התוכנה הרגילה לפני חיבור מהדפדפן.</p>
+<p>הדף לא שולח שום מידע החוצה. כל החידונים והתוצאות נשארים בדפדפן שלך.</p>`;
+
+/* ===== בדיקות פנימיות לפענוח (נטענות לבדיקה) ===== */
+window.__selftest=function(){const out=[];const mk=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
+  const save=HID.buf;HID.buf=[];S.active=true;S.phase="open";
+  const samples=[["27a506320301024ef08c",11,2],["27a5063203010353ee8c".replace("53","51").replace("ee","ee"),11,3]];
+  const q0=cur;cur={title:"t",questions:[{text:"x",kind:"quiz",options:["a","b","c","d","e","f","g"],correct:1}]};S.qi=0;S.answers={};
+  HID.onReport({reportId:10,data:new DataView(mk("27a506320301024ef08c").buffer)});
+  // שני דוחות שמפוצלים באמצע הודעה
+  const m2=mk("27a50632070303ffab"+"cb");HID.onReport({reportId:4,data:new DataView(m2.slice(0,4).buffer)});HID.onReport({reportId:6,data:new DataView(m2.slice(4).buffer)});
+  out.push(["pad11->B",S.answers[0]&&S.answers[0][11]&&S.answers[0][11].o===1]);
+  out.push(["pad31 split report->C",S.answers[0]&&S.answers[0][31]&&S.answers[0][31].o===2]);
+  out.push(["teacher msg",(()=>{const b=HID.frames;HID.onReport({reportId:6,data:new DataView(mk("27a50234810b").slice(0,6).buffer)});return HID.frames===b+1;})()]);
+  S.active=false;S.phase="ready";cur=q0;S.answers={};HID.buf=save;HID.frames=0;HID.reports=0;return out;};
+
+/* ===== אתחול ===== */
+(async function init(){
+  try{await DB.open();}catch(e){alert("האחסון בדפדפן לא זמין: "+e.message+". אפשר לעבוד, אבל בלי שמירה.");DB.db=null;}
+  if(DB.db){quizzes=await DB.all();$("#names").value=(await DB.getMeta("names"))||"";}
+  if(!quizzes.length){/* לא יוצרים כלום אוטומטית */}
+  cur=quizzes[0]||null;renderSel();renderEditor();window.__ready=true;
+})();
+$("#goRun").onclick=()=>tab("run");
+window.__kita={S,HID,submit,getCur:()=>cur};
+</script>
+</body>
+</html>
